@@ -1,0 +1,33 @@
+name: IGravityDemo
+options:
+  bundleIdPrefix: com.ibabyblue
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  IGravity:
+    path: ../
+targets:
+  IGravityDemo:
+    type: application
+    platform: iOS
+    sources: [IGravityDemo]
+    dependencies:
+      - package: IGravity
+        product: IGravity-UIKit
+      - package: IGravity
+        product: IGravity-SwiftUI
+    info:
+      path: IGravityDemo/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ibabyblue.IGravityDemo
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_VERSION: "6.2"

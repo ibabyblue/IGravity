@@ -1,0 +1,182 @@
+# IGravity
+
+A gravity physics ball-wall for iOS: balls fall, collide, and pile up under gravity. Tilt the
+device to roll them in any direction. Tap a ball to fire a selection callback. Powered by
+SpriteKit + CoreMotion. Available in both SwiftUI and UIKit flavors.
+
+![iOS 16+](https://img.shields.io/badge/iOS-16%2B-blue)
+![Swift 6.2](https://img.shields.io/badge/Swift-6.2%2B-orange)
+![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+## Features
+
+- **Physics simulation** — balls fall from the top, bounce off walls and each other, and settle
+  into a natural pile. Restitution, friction, and linear damping are all configurable.
+- **Tilt gravity** — CoreMotion rotates the gravity vector as you tilt the device; balls roll to
+  the low edge. Silently falls back to fixed downward gravity on simulators (no sensor).
+- **Incremental diff** — updating items only removes balls whose token disappeared and adds new
+  ones, preserving the resting state of unchanged balls.
+- **Generic + closure-rendered cells** — `IGravityView<Item>`; you return any `UIView` or SwiftUI
+  `View` per item. The package snapshots the view into a SpriteKit texture and does no networking.
+- **Drop-in animation** — new balls stagger-fall from the top; call `dropIn()` / `controller.dropIn()`
+  to re-trigger at any time.
+- **SwiftUI + UIKit** — both wrappers share the same `IGravityCore` physics engine.
+
+## Requirements
+
+| | Minimum |
+|---|---|
+| iOS | 16.0 |
+| Swift | 6.2 |
+| Xcode | 16.3 |
+
+## Installation
+
+### Swift Package Manager
+
+In Xcode choose **File → Add Package Dependencies**, enter the repository URL, then add the
+product(s) you need to your target. Or add to `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ibabyblue/IGravity", from: "0.1.0")
+],
+targets: [
+    .target(name: "YourTarget", dependencies: [
+        // Pick one or both:
+        .product(name: "IGravity-UIKit",   package: "IGravity"),
+        .product(name: "IGravity-SwiftUI", package: "IGravity"),
+    ])
+]
+```
+
+`IGravity-Core` is pulled in automatically as a transitive dependency of either product.
+
+## Usage
+
+### UIKit
+
+```swift
+import IGravityUIKit
+
+final class TagWallViewController: UIViewController {
+    private let gravity = IGravityView<Tag>()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        gravity.frame = view.bounds
+        gravity.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(gravity)
+
+        gravity.onSelect = { tag in print("tapped:", tag.name) }
+
+        gravity.setItems(tags) { tag in
+            let label = PillLabel(tag.name)   // your own UIView subclass
+            return label
+        }
+    }
+}
+```
+
+`Item` must conform to `Hashable`. Balls are diff'd by hash token — duplicate tokens are silently
+deduplicated (last one wins).
+
+### SwiftUI
+
+```swift
+import IGravitySwiftUI
+
+struct TagWallView: View {
+    @StateObject private var controller = IGravityController()
+    let tags: [Tag]
+
+    var body: some View {
+        VStack {
+            IGravityView(tags, controller: controller, onSelect: { print("tapped:", $0.name) }) { tag in
+                Text(tag.name)
+                    .padding(.horizontal, 12)
+                    .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                    .frame(height: 36)
+            }
+            Button("Drop again") { controller.dropIn() }
+        }
+    }
+}
+```
+
+`IGravityController` is optional — omit it if you don't need programmatic control.
+
+## Configuration
+
+Pass a customised `IGravityConfiguration` to the view initialiser. All fields have sensible
+defaults and the zero-argument `init()` is ready to use.
+
+```swift
+var config = IGravityConfiguration()
+config.gravityStrength   = 9.8
+config.restitution       = 0.3
+config.motionEnabled     = true
+let gravity = IGravityView<Tag>(configuration: config)
+```
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `gravityStrength` | `CGFloat` | `9.8` | Gravity acceleration magnitude (points/s²) |
+| `restitution` | `CGFloat` | `0.3` | Bounce coefficient, 0 (no bounce) … 1 (fully elastic) |
+| `friction` | `CGFloat` | `0.4` | Surface friction coefficient |
+| `linearDamping` | `CGFloat` | `0.1` | Linear damping that suppresses perpetual rolling |
+| `dropInEnabled` | `Bool` | `true` | Animate new balls falling from the top on data update |
+| `dropStaggerWindow` | `CGFloat` | `0.4` | Each ball starts falling at a random offset in [0, window] seconds |
+| `motionEnabled` | `Bool` | `true` | Enable CoreMotion tilt gravity |
+| `wallsEnabled` | `Bool` | `true` | Invisible boundary walls keep balls inside the view |
+| `sceneBackground` | `IGravityRGBA` | `.clear` | Scene background color (transparent by default) |
+
+## IGravityController (SwiftUI)
+
+```swift
+public final class IGravityController: ObservableObject {
+    public func dropIn()        // re-drop all balls from the top
+    public func startMotion()   // resume CoreMotion tilt gravity
+    public func stopMotion()    // pause CoreMotion
+}
+```
+
+## Notes and Caveats
+
+- **No image loading** — the package snapshots your cell view into a SpriteKit texture. You are
+  responsible for supplying fully-rendered cell views with real content; the package does not
+  perform any networking or image fetching.
+
+- **Item must be uniquely Hashable** — IGravity diffs items by their hash token. If two items
+  share the same hash, only one ball will appear (last-write-wins). Make sure your `Item` type
+  has a correct `hashValue` / `Hashable` implementation.
+
+- **Tilt gravity requires a real device** — the iOS Simulator has no motion sensor. When
+  CoreMotion is unavailable, IGravity silently falls back to fixed downward gravity
+  (`gravityStrength` applied along −Y). No error is thrown and no UI feedback is shown.
+
+- **Suggested ball count ≤ 40** — SpriteKit physics scales well to small-to-medium counts.
+  Beyond ~40 balls the simulation becomes visually cluttered and frame rate may drop on older
+  devices. There is no hard limit, but 20–30 is the sweet spot.
+
+- **SpriteKit + CoreMotion** — the package links `SpriteKit.framework` and
+  `CoreMotion.framework`. Both are system frameworks; no third-party dependencies are added.
+
+- **iOS 16+ only** — the SwiftUI wrapper uses `onChange(of:)` with the two-parameter form
+  introduced in iOS 16. The UIKit wrapper also targets iOS 16 for API consistency.
+
+## Demo
+
+Open `demo/IGravityDemo.xcodeproj` and run on a simulator or device. The app has two tabs:
+
+- **UIKit** — 20 coloured circles fall and pile up; tap a ball to see an alert with its index.
+- **SwiftUI** — same scene with a "Drop again" button that re-triggers the fall animation.
+
+Tilt gravity is active on device; the simulator shows fixed downward gravity.
+
+## Out of Scope
+
+- Image loading / networking (you supply cell views)
+- macOS / Mac Catalyst
+- CocoaPods (SPM only)

@@ -1,0 +1,350 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02CC1E694008268E9A0C7F7E /* UIKitGravityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D9E3F07F7F0F43548A1253E /* UIKitGravityViewController.swift */; };
+		19D48D20B5948616077CCF1A /* SwiftUIGravityScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6387D2724B30249D683ACD8 /* SwiftUIGravityScreen.swift */; };
+		3EDC1D91772FE2EECC121A46 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB5E9AE13B282583E7D2160 /* AppDelegate.swift */; };
+		42695C2CC354A3EF031DC610 /* IGravity-UIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2DBDB6A36C3DD13BBA38E97B /* IGravity-UIKit */; };
+		4592257A06CFC0C447BE0AD9 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD59BA4D6A4BB60CCBC87D2A /* SceneDelegate.swift */; };
+		8EA43C3E3BAFFC142A10BE3D /* RootTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E6064C1823FD2F8DF9ECA2 /* RootTabController.swift */; };
+		BEB361FE101002C82776BF2B /* IGravity-SwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB6446DC9ED0C20C118213FB /* IGravity-SwiftUI */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2451F903677DD246F07A19FB /* IGravity */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IGravity; path = ..; sourceTree = SOURCE_ROOT; };
+		3D9E3F07F7F0F43548A1253E /* UIKitGravityViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitGravityViewController.swift; sourceTree = "<group>"; };
+		567428DFE05E07D0DB5A1136 /* IGravityDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = IGravityDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		62E6064C1823FD2F8DF9ECA2 /* RootTabController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabController.swift; sourceTree = "<group>"; };
+		6F558E116695DF6CEDAD5668 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CD59BA4D6A4BB60CCBC87D2A /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		D6387D2724B30249D683ACD8 /* SwiftUIGravityScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIGravityScreen.swift; sourceTree = "<group>"; };
+		FAB5E9AE13B282583E7D2160 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3AF22DDEDE43A5088ECE128F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				42695C2CC354A3EF031DC610 /* IGravity-UIKit in Frameworks */,
+				BEB361FE101002C82776BF2B /* IGravity-SwiftUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6E28047A22343D2AA474343E /* IGravityDemo */ = {
+			isa = PBXGroup;
+			children = (
+				FAB5E9AE13B282583E7D2160 /* AppDelegate.swift */,
+				6F558E116695DF6CEDAD5668 /* Info.plist */,
+				62E6064C1823FD2F8DF9ECA2 /* RootTabController.swift */,
+				CD59BA4D6A4BB60CCBC87D2A /* SceneDelegate.swift */,
+				D6387D2724B30249D683ACD8 /* SwiftUIGravityScreen.swift */,
+				3D9E3F07F7F0F43548A1253E /* UIKitGravityViewController.swift */,
+			);
+			path = IGravityDemo;
+			sourceTree = "<group>";
+		};
+		A2838857E19E96DB98CB5293 = {
+			isa = PBXGroup;
+			children = (
+				6E28047A22343D2AA474343E /* IGravityDemo */,
+				D4D2EB6B641EFED74F925576 /* Packages */,
+				DB2AA58E04FE46BDCC4245EF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D4D2EB6B641EFED74F925576 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				2451F903677DD246F07A19FB /* IGravity */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		DB2AA58E04FE46BDCC4245EF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				567428DFE05E07D0DB5A1136 /* IGravityDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7E28D99BC1868A0B7FBB969E /* IGravityDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B595EA60673B729DCEC1F2E6 /* Build configuration list for PBXNativeTarget "IGravityDemo" */;
+			buildPhases = (
+				D193B882DA74CF6A131C207A /* Sources */,
+				3AF22DDEDE43A5088ECE128F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IGravityDemo;
+			packageProductDependencies = (
+				2DBDB6A36C3DD13BBA38E97B /* IGravity-UIKit */,
+				AB6446DC9ED0C20C118213FB /* IGravity-SwiftUI */,
+			);
+			productName = IGravityDemo;
+			productReference = 567428DFE05E07D0DB5A1136 /* IGravityDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FFCC7CB017816DD19FBD3FBC /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 0D361AC7681D04807F484DB6 /* Build configuration list for PBXProject "IGravityDemo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A2838857E19E96DB98CB5293;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CCB195A4FC84B6453194D9DF /* XCLocalSwiftPackageReference "..//" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DB2AA58E04FE46BDCC4245EF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7E28D99BC1868A0B7FBB969E /* IGravityDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D193B882DA74CF6A131C207A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3EDC1D91772FE2EECC121A46 /* AppDelegate.swift in Sources */,
+				8EA43C3E3BAFFC142A10BE3D /* RootTabController.swift in Sources */,
+				4592257A06CFC0C447BE0AD9 /* SceneDelegate.swift in Sources */,
+				19D48D20B5948616077CCF1A /* SwiftUIGravityScreen.swift in Sources */,
+				02CC1E694008268E9A0C7F7E /* UIKitGravityViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		743BA348F31F6B31D57C466A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = IGravityDemo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ibabyblue.IGravityDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.2;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C855EEC598E2FFA44939CDFD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D7BD1A4AEE62A783BF9165DA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E2F99F9DD16099A0DC7913A1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = IGravityDemo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ibabyblue.IGravityDemo;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.2;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0D361AC7681D04807F484DB6 /* Build configuration list for PBXProject "IGravityDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C855EEC598E2FFA44939CDFD /* Debug */,
+				D7BD1A4AEE62A783BF9165DA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B595EA60673B729DCEC1F2E6 /* Build configuration list for PBXNativeTarget "IGravityDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2F99F9DD16099A0DC7913A1 /* Debug */,
+				743BA348F31F6B31D57C466A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		CCB195A4FC84B6453194D9DF /* XCLocalSwiftPackageReference "..//" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "..//";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2DBDB6A36C3DD13BBA38E97B /* IGravity-UIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = "IGravity-UIKit";
+		};
+		AB6446DC9ED0C20C118213FB /* IGravity-SwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = "IGravity-SwiftUI";
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = FFCC7CB017816DD19FBD3FBC /* Project object */;
+}

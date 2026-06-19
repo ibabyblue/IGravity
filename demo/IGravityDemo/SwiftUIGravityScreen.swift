@@ -1,0 +1,31 @@
+//
+//  SwiftUIGravityScreen.swift
+//  IGravityDemo
+//
+//  Created by ibabyblue on 2026/06/19.
+//  Copyright © 2026 ibabyblue. All rights reserved.
+//
+
+import SwiftUI
+import IGravitySwiftUI
+
+/// SwiftUI 演示页：20 个彩色圆形球掉落堆叠，底部按钮触发重新掉落动画。
+struct SwiftUIGravityScreen: View {
+
+    @StateObject private var controller = IGravityController()
+
+    var body: some View {
+        VStack {
+            // 球墙主体：传入数据数组、controller、点击回调及 cell 构建闭包
+            IGravityView(Array(0..<20), controller: controller, onSelect: { print("选中 \($0)") }) { id in
+                Circle()
+                    .fill(Color(hue: Double(id) / 20, saturation: 0.7, brightness: 0.9))
+                    .frame(width: 56, height: 56)
+            }
+
+            // 命令式触发重新掉落
+            Button("重新掉落") { controller.dropIn() }
+                .padding()
+        }
+    }
+}
