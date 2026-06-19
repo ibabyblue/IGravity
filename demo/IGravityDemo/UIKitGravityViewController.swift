@@ -32,12 +32,31 @@ final class UIKitGravityViewController: UIViewController {
         }
 
         // 提供 20 个 Int 作为数据，cell 为对应色相的圆形视图
+        // cell 给纯方形即可——组件用矢量圆裁成球（无需自己设圆角）。
         gravity.setItems(Array(0..<20)) { id in
             let v = UIView(frame: CGRect(x: 0, y: 0, width: 56, height: 56))
             v.backgroundColor = UIColor(hue: CGFloat(id) / 20, saturation: 0.7, brightness: 0.9, alpha: 1)
-            v.layer.cornerRadius = 28
-            v.clipsToBounds = true
             return v
         }
+
+        // 重新掉落按钮（与 SwiftUI 页对齐）：浮层胶囊样式，避免与底部球堆混在一起。
+        var config = UIButton.Configuration.filled()
+        config.title = "重新掉落"
+        config.cornerStyle = .capsule
+        config.baseBackgroundColor = .systemBackground
+        config.baseForegroundColor = .tintColor
+        config.contentInsets = .init(top: 10, leading: 20, bottom: 10, trailing: 20)
+        let dropButton = UIButton(configuration: config)
+        dropButton.translatesAutoresizingMaskIntoConstraints = false
+        dropButton.layer.shadowColor = UIColor.black.cgColor
+        dropButton.layer.shadowOpacity = 0.15
+        dropButton.layer.shadowRadius = 6
+        dropButton.layer.shadowOffset = CGSize(width: 0, height: 2)
+        dropButton.addAction(UIAction { [weak gravity] _ in gravity?.dropIn() }, for: .touchUpInside)
+        view.addSubview(dropButton)
+        NSLayoutConstraint.activate([
+            dropButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            dropButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+        ])
     }
 }

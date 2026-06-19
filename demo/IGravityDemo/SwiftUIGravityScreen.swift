@@ -16,9 +16,9 @@ struct SwiftUIGravityScreen: View {
 
     var body: some View {
         VStack {
-            // 球墙主体：传入数据数组、controller、点击回调及 cell 构建闭包
+            // 球墙主体：cell 给纯方形即可——组件用矢量圆裁成球（与 UIKit 端一致）。
             IGravityView(Array(0..<20), controller: controller, onSelect: { print("选中 \($0)") }) { id in
-                Circle()
+                Rectangle()
                     .fill(Color(hue: Double(id) / 20, saturation: 0.7, brightness: 0.9))
                     .frame(width: 56, height: 56)
             }
