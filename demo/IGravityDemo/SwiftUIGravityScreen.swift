@@ -15,7 +15,8 @@ struct SwiftUIGravityScreen: View {
     @StateObject private var controller = IGravityController()
 
     var body: some View {
-        VStack {
+        // 用 ZStack 让球墙铺满整屏（球能落到屏幕底部），按钮浮在底部——与 UIKit 页一致。
+        ZStack(alignment: .bottom) {
             // 球墙主体：cell 给纯方形即可——组件用矢量圆裁成球（与 UIKit 端一致）。
             IGravityView(Array(0..<20), controller: controller, onSelect: { print("选中 \($0)") }) { id in
                 Rectangle()
@@ -23,9 +24,13 @@ struct SwiftUIGravityScreen: View {
                     .frame(width: 56, height: 56)
             }
 
-            // 命令式触发重新掉落
+            // 命令式触发重新掉落：白色胶囊浮层，避免与底部球堆混在一起（与 UIKit 页一致）。
             Button("重新掉落") { controller.dropIn() }
-                .padding()
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Color(.systemBackground), in: Capsule())
+                .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
+                .padding(.bottom, 16)
         }
     }
 }
