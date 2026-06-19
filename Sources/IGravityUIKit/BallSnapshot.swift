@@ -10,6 +10,7 @@ import UIKit
 
 /// 把使用方提供的 UIView 快照成 CGImage，作为球纹理。
 enum BallSnapshot {
+    @MainActor
     static func cgImage(from view: UIView) -> CGImage? {
         var size = view.bounds.size
         if size.width <= 0 || size.height <= 0 {

@@ -27,6 +27,7 @@ public final class IGravityView<Item: Hashable>: UIView {
     private let scene: IGravityScene
     private var items: [Item] = []
     private var cellProvider: ((Item) -> UIView)?
+    private var motionDesired = true
 
     public init(configuration: IGravityConfiguration = .init()) {
         self.configuration = configuration
@@ -62,8 +63,8 @@ public final class IGravityView<Item: Hashable>: UIView {
 
     public func reloadData() { rebuild() }
 
-    public func startMotion() { scene.setMotionEnabled(true) }
-    public func stopMotion() { scene.setMotionEnabled(false) }
+    public func startMotion() { motionDesired = true; scene.setMotionEnabled(true) }
+    public func stopMotion() { motionDesired = false; scene.setMotionEnabled(false) }
     public func dropIn() { scene.dropIn() }
 
     public override func layoutSubviews() {
@@ -71,6 +72,7 @@ public final class IGravityView<Item: Hashable>: UIView {
         if skView.scene == nil, bounds.width > 0, bounds.height > 0 {
             scene.size = bounds.size
             skView.presentScene(scene)
+            if scene.ballCount > 0 { scene.dropIn() }
         } else {
             scene.size = bounds.size
         }
@@ -80,7 +82,7 @@ public final class IGravityView<Item: Hashable>: UIView {
         super.didMoveToWindow()
         if window != nil {
             scene.isPaused = false
-            scene.setMotionEnabled(true)
+            scene.setMotionEnabled(motionDesired)
         } else {
             scene.isPaused = true
             scene.setMotionEnabled(false)

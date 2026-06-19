@@ -23,7 +23,7 @@ final class IGravityViewTests: XCTestCase {
         let cg = BallSnapshot.cgImage(from: cell(side: 30))
         XCTAssertNotNil(cg)
         // UIGraphicsImageRenderer 用屏幕 scale；像素 = pt * scale，故 >= pt。
-        XCTAssertGreaterThanOrEqual(cg!.width, 30)
+        XCTAssertEqual(cg!.width, Int(30 * UIScreen.main.scale))
     }
 
     func test_snapshot_zeroSizeReturnsNil() {
