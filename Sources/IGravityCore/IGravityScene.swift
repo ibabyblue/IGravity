@@ -95,6 +95,7 @@ final class IGravityScene: SKScene {
     func dropIn() {
         for node in nodesByToken.values {
             node.physicsBody?.velocity = .zero
+            node.physicsBody?.angularVelocity = 0
             node.position = spawnPosition(diameter: node.size.width)
         }
     }
@@ -107,6 +108,7 @@ final class IGravityScene: SKScene {
             physicsWorld.gravity = CGVector(dx: 0, dy: -configuration.gravityStrength)
             return
         }
+        physicsWorld.gravity = CGVector(dx: 0, dy: -configuration.gravityStrength)
         motionDriver.start()
     }
 

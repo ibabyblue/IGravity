@@ -55,9 +55,10 @@ final class IGravitySceneTests: XCTestCase {
         let scene = makeScene()
         scene.applyBalls([ball(1, diameter: 50)])
         let body = scene.ballNode(for: AnyHashable(1))?.physicsBody
-        XCTAssertEqual(body?.restitution ?? -1, 0.3, accuracy: 1e-6)
-        XCTAssertEqual(body?.friction ?? -1, 0.4, accuracy: 1e-6)
-        XCTAssertEqual(body?.linearDamping ?? -1, 0.1, accuracy: 1e-6)
+        let config = IGravityConfiguration()
+        XCTAssertEqual(body?.restitution ?? -1, config.restitution, accuracy: 1e-6)
+        XCTAssertEqual(body?.friction ?? -1, config.friction, accuracy: 1e-6)
+        XCTAssertEqual(body?.linearDamping ?? -1, config.linearDamping, accuracy: 1e-6)
     }
 
     func test_walls_builtForValidSize() {
