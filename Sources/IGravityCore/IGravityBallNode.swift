@@ -9,11 +9,11 @@
 import SpriteKit
 
 /// 单个球：圆形物理体 + 纹理；持有身份 token 与点击回调。
-final class IGravityBallNode: SKSpriteNode {
-    let token: AnyHashable
-    var onSelect: () -> Void
+public final class IGravityBallNode: SKSpriteNode {
+    public let token: AnyHashable
+    public var onSelect: () -> Void
 
-    init(token: AnyHashable, texture: SKTexture, diameter: CGFloat,
+    public init(token: AnyHashable, texture: SKTexture, diameter: CGFloat,
          configuration: IGravityConfiguration, onSelect: @escaping () -> Void) {
         self.token = token
         self.onSelect = onSelect

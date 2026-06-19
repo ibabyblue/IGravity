@@ -9,13 +9,13 @@
 import SpriteKit
 
 /// 重力物理世界：四壁围合、球互相碰撞、默认向下重力或随设备倾斜，入场错峰掉落，点击命中回调。
-final class IGravityScene: SKScene {
+public final class IGravityScene: SKScene {
 
     private let configuration: IGravityConfiguration
     private let motionDriver: MotionGravityDriver
     private var nodesByToken: [AnyHashable: IGravityBallNode] = [:]
 
-    init(configuration: IGravityConfiguration, motionSource: MotionSource = CoreMotionSource()) {
+    public init(configuration: IGravityConfiguration, motionSource: MotionSource = CoreMotionSource()) {
         self.configuration = configuration
         self.motionDriver = MotionGravityDriver(source: motionSource, strength: configuration.gravityStrength)
         super.init(size: .zero)
@@ -33,7 +33,7 @@ final class IGravityScene: SKScene {
 
     // MARK: 边界
 
-    override func didChangeSize(_ oldSize: CGSize) {
+    public override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
         rebuildWalls()
     }
@@ -51,11 +51,11 @@ final class IGravityScene: SKScene {
 
     // MARK: 增量应用
 
-    var ballCount: Int { nodesByToken.count }
-    func ballNode(for token: AnyHashable) -> IGravityBallNode? { nodesByToken[token] }
+    public var ballCount: Int { nodesByToken.count }
+    public func ballNode(for token: AnyHashable) -> IGravityBallNode? { nodesByToken[token] }
 
     /// 按 token 增量更新：新增掉落、删除移除、保留仅刷新回调。
-    func applyBalls(_ balls: [IGravityBall]) {
+    public func applyBalls(_ balls: [IGravityBall]) {
         let incoming = balls.map { $0.token }
         let diff = diffTokens(current: Array(nodesByToken.keys), incoming: incoming)
         let ballByToken = Dictionary(balls.map { ($0.token, $0) }, uniquingKeysWith: { first, _ in first })
@@ -92,7 +92,7 @@ final class IGravityScene: SKScene {
     }
 
     /// 重播入场：把所有球移回顶部上方重新掉落。
-    func dropIn() {
+    public func dropIn() {
         for node in nodesByToken.values {
             node.physicsBody?.velocity = .zero
             node.physicsBody?.angularVelocity = 0
@@ -102,7 +102,7 @@ final class IGravityScene: SKScene {
 
     // MARK: 倾斜重力
 
-    func setMotionEnabled(_ enabled: Bool) {
+    public func setMotionEnabled(_ enabled: Bool) {
         guard enabled, configuration.motionEnabled, motionDriver.isAvailable else {
             motionDriver.stop()
             physicsWorld.gravity = CGVector(dx: 0, dy: -configuration.gravityStrength)
@@ -115,7 +115,7 @@ final class IGravityScene: SKScene {
     // MARK: 命中
 
     /// 命中最上层球并回调其 onSelect。
-    func handleTap(atScenePoint point: CGPoint) {
+    public func handleTap(atScenePoint point: CGPoint) {
         let hit = nodes(at: point)
             .compactMap { $0 as? IGravityBallNode }
             .max(by: { $0.zPosition < $1.zPosition })
