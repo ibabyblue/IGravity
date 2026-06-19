@@ -14,11 +14,15 @@ import IGravityCore
 public final class IGravityController: ObservableObject {
     private weak var scene: IGravityScene?
 
+    /// 记录用户对 motion 的意愿，防止 onAppear 覆盖显式 stopMotion() 的结果。
+    public private(set) var motionDesired = true
+
     public init() {}
 
+    /// 由 IGravityView 在 onAppear 时绑定，外部请勿直接调用。
     func attach(_ scene: IGravityScene) { self.scene = scene }
 
     public func dropIn() { scene?.dropIn() }
-    public func startMotion() { scene?.setMotionEnabled(true) }
-    public func stopMotion() { scene?.setMotionEnabled(false) }
+    public func startMotion() { motionDesired = true; scene?.setMotionEnabled(true) }
+    public func stopMotion() { motionDesired = false; scene?.setMotionEnabled(false) }
 }

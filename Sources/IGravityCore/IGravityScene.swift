@@ -78,25 +78,31 @@ public final class IGravityScene: SKScene {
                                         diameter: ball.diameter,
                                         configuration: configuration,
                                         onSelect: ball.onSelect)
-            node.position = spawnPosition(diameter: ball.diameter)
+            node.position = spawnPosition(diameter: ball.diameter, fromTop: configuration.dropInEnabled)
             addChild(node)
             nodesByToken[ball.token] = node
         }
     }
 
-    /// 顶部上方随机 x 的出生点，错峰由各球初始 y 抖动近似实现。
-    private func spawnPosition(diameter: CGFloat) -> CGPoint {
+    /// 出生点。`fromTop == true` 时球从顶部上方掉落（入场动画）；
+    /// `fromTop == false` 时球直接放置在边界内的随机静止位置。
+    private func spawnPosition(diameter: CGFloat, fromTop: Bool) -> CGPoint {
         let x = CGFloat.random(in: diameter...max(diameter, size.width - diameter))
-        let stagger = CGFloat.random(in: 0...(configuration.dropStaggerWindow * 200))
-        return CGPoint(x: x, y: size.height + diameter + stagger)
+        if fromTop {
+            let stagger = CGFloat.random(in: 0...(configuration.dropStaggerWindow * 200))
+            return CGPoint(x: x, y: size.height + diameter + stagger)
+        } else {
+            let y = CGFloat.random(in: diameter...max(diameter, size.height - diameter))
+            return CGPoint(x: x, y: y)
+        }
     }
 
-    /// 重播入场：把所有球移回顶部上方重新掉落。
+    /// 重播入场：把所有球移回顶部上方重新掉落（始终使用入场路径，忽略 dropInEnabled）。
     public func dropIn() {
         for node in nodesByToken.values {
             node.physicsBody?.velocity = .zero
             node.physicsBody?.angularVelocity = 0
-            node.position = spawnPosition(diameter: node.size.width)
+            node.position = spawnPosition(diameter: node.size.width, fromTop: true)
         }
     }
 

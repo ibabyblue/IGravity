@@ -84,4 +84,25 @@ final class IGravitySceneTests: XCTestCase {
         scene.handleTap(atScenePoint: CGPoint(x: 280, y: 280))
         XCTAssertFalse(fired)
     }
+
+    func test_dropInDisabled_spawnsBallInsideBounds() {
+        var config = IGravityConfiguration()
+        config.dropInEnabled = false
+        let scene = IGravityScene(configuration: config, motionSource: FakeMotionSource())
+        scene.size = CGSize(width: 300, height: 300)
+        scene.applyBalls([ball(1, diameter: 40)])
+        let node = scene.ballNode(for: AnyHashable(1))!
+        XCTAssertLessThanOrEqual(node.position.y, scene.size.height,
+                                 "dropInEnabled=false 应将球置于视图内（y ≤ height）")
+        XCTAssertGreaterThanOrEqual(node.position.y, 0,
+                                    "dropInEnabled=false 应将球置于视图内（y ≥ 0）")
+    }
+
+    func test_dropInEnabled_spawnsBallAboveTop() {
+        let scene = makeScene()   // 默认 dropInEnabled = true
+        scene.applyBalls([ball(1, diameter: 40)])
+        let node = scene.ballNode(for: AnyHashable(1))!
+        XCTAssertGreaterThan(node.position.y, scene.size.height,
+                             "dropInEnabled=true 应将球置于顶部上方（y > height）")
+    }
 }

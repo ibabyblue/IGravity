@@ -46,7 +46,7 @@ public struct IGravityView<Item: Hashable, Cell: View>: View {
                 .onAppear {
                     controller.map { holder.bindController($0) }
                     holder.update(items: items, cell: cell, onSelect: onSelect)
-                    holder.scene(size: geo.size).setMotionEnabled(true)
+                    holder.scene(size: geo.size).setMotionEnabled(controller?.motionDesired ?? true)
                 }
                 .onDisappear { holder.scene(size: geo.size).setMotionEnabled(false) }
                 .onChange(of: items) { _ in
@@ -62,7 +62,6 @@ public struct IGravityView<Item: Hashable, Cell: View>: View {
 @MainActor
 final class SceneHolder: ObservableObject {
     let scene: IGravityScene
-    private var built = false
 
     init(configuration: IGravityConfiguration) {
         scene = IGravityScene(configuration: configuration)
@@ -70,7 +69,6 @@ final class SceneHolder: ObservableObject {
 
     func scene(size: CGSize) -> IGravityScene {
         if size.width > 0, size.height > 0 { scene.size = size }
-        built = true
         return scene
     }
 
@@ -78,6 +76,7 @@ final class SceneHolder: ObservableObject {
 
     func handleTap(at point: CGPoint) {
         // SwiftUI 左上原点 → SpriteKit 左下原点：翻 y。
+        // 依赖 scene 的 .resizeFill：场景尺寸恒等于视图尺寸，故可直接翻转 y。
         let scenePoint = CGPoint(x: point.x, y: scene.size.height - point.y)
         scene.handleTap(atScenePoint: scenePoint)
     }
