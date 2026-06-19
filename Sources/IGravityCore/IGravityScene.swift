@@ -31,6 +31,23 @@ public final class IGravityScene: SKScene {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// 单帧最大时间步。超过它（典型为从 inactive/后台恢复后的首帧，dt≈整段暂停时长）就跳过该帧物理积分，
+    /// 防止一步巨大 dt 把下落中的球瞬移到底部 / 积分到深穿透。正常帧(16ms)与卡顿帧(25ms)都远小于它，不会误伤。
+    private let maxFrameDelta: TimeInterval = 0.1
+    private var lastUpdateTime: TimeInterval = 0
+
+    public override func update(_ currentTime: TimeInterval) {
+        super.update(currentTime)
+        defer { lastUpdateTime = currentTime }
+        guard lastUpdateTime > 0 else { return }
+        let dt = currentTime - lastUpdateTime
+        if dt > maxFrameDelta {
+            physicsWorld.speed = 0          // 异常帧：本帧不积分
+        } else if physicsWorld.speed == 0 {
+            physicsWorld.speed = 1          // 恢复正常积分
+        }
+    }
+
     // MARK: 边界
 
     public override func didChangeSize(_ oldSize: CGSize) {
@@ -84,13 +101,19 @@ public final class IGravityScene: SKScene {
         }
     }
 
-    /// 出生点。`fromTop == true` 时球从顶部上方掉落（入场动画）；
-    /// `fromTop == false` 时球直接放置在边界内的随机静止位置。
+    /// 出生点（始终在闭合容器内部）。`fromTop == true` 时球生成在靠近顶部的区域，
+    /// 随后受重力下落堆叠，呈现入场效果；`fromTop == false` 时球放置在边界内任意随机静止位置。
+    ///
+    /// 注意：容器四壁是闭合的 `edgeLoop`（含顶壁），球绝不能生成在 `y > size.height` 之外，
+    /// 否则会停留在视口上方不可见。
     private func spawnPosition(diameter: CGFloat, fromTop: Bool) -> CGPoint {
         let x = CGFloat.random(in: diameter...max(diameter, size.width - diameter))
         if fromTop {
-            let stagger = CGFloat.random(in: 0...(configuration.dropStaggerWindow * 200))
-            return CGPoint(x: x, y: size.height + diameter + stagger)
+            // 容器内部靠近顶部：在 [topY - span, topY] 内错峰生成，span 受容器高度约束。
+            let topY = max(diameter, size.height - diameter)
+            let span = min(configuration.dropStaggerWindow * 200, max(0, topY - diameter))
+            let y = topY - CGFloat.random(in: 0...span)
+            return CGPoint(x: x, y: y)
         } else {
             let y = CGFloat.random(in: diameter...max(diameter, size.height - diameter))
             return CGPoint(x: x, y: y)
@@ -102,7 +125,7 @@ public final class IGravityScene: SKScene {
         for node in nodesByToken.values {
             node.physicsBody?.velocity = .zero
             node.physicsBody?.angularVelocity = 0
-            node.position = spawnPosition(diameter: node.size.width, fromTop: true)
+            node.position = spawnPosition(diameter: node.diameter, fromTop: true)
         }
     }
 

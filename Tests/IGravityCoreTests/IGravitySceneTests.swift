@@ -85,6 +85,17 @@ final class IGravitySceneTests: XCTestCase {
         XCTAssertFalse(fired)
     }
 
+    func test_update_skipsPhysicsOnLargeFrameGap() {
+        let scene = makeScene()
+        scene.update(1.0)                       // 建立基准时间
+        scene.update(1.016)                     // 正常帧
+        XCTAssertEqual(scene.physicsWorld.speed, 1, accuracy: 1e-6, "正常帧应保持物理积分")
+        scene.update(5.0)                       // 大间隔（模拟恢复首帧）→ 本帧跳过物理
+        XCTAssertEqual(scene.physicsWorld.speed, 0, accuracy: 1e-6, "异常大 dt 帧应跳过物理积分")
+        scene.update(5.016)                     // 恢复正常 → 重新积分
+        XCTAssertEqual(scene.physicsWorld.speed, 1, accuracy: 1e-6, "随后正常帧应恢复物理积分")
+    }
+
     func test_dropInDisabled_spawnsBallInsideBounds() {
         var config = IGravityConfiguration()
         config.dropInEnabled = false
@@ -98,11 +109,16 @@ final class IGravitySceneTests: XCTestCase {
                                     "dropInEnabled=false 应将球置于视图内（y ≥ 0）")
     }
 
-    func test_dropInEnabled_spawnsBallAboveTop() {
+    func test_dropInEnabled_spawnsBallInsideNearTop() {
         let scene = makeScene()   // 默认 dropInEnabled = true
         scene.applyBalls([ball(1, diameter: 40)])
         let node = scene.ballNode(for: AnyHashable(1))!
-        XCTAssertGreaterThan(node.position.y, scene.size.height,
-                             "dropInEnabled=true 应将球置于顶部上方（y > height）")
+        // 关键不变量：球必须落在闭合容器内部，否则会停在视口上方不可见（空白页 bug）。
+        XCTAssertLessThanOrEqual(node.position.y, scene.size.height,
+                                 "入场球必须在容器内（y ≤ height），不能生成在闭合顶壁之外")
+        XCTAssertGreaterThanOrEqual(node.position.y, 0, "入场球必须在容器内（y ≥ 0）")
+        // 且靠近顶部，以呈现自上而下的下落堆叠效果。
+        XCTAssertGreaterThan(node.position.y, scene.size.height / 2,
+                             "入场球应靠近顶部（y > height/2）")
     }
 }

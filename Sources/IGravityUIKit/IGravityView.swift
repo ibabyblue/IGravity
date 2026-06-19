@@ -53,6 +53,29 @@ public final class IGravityView<Item: Hashable>: UIView {
         ])
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTapGesture(_:)))
         addGestureRecognizer(tap)
+
+        // 应用 active 状态变化（含下拉控制中心/通知中心这类 inactive 但未进后台的情况）：
+        // 用 scene.isPaused 暂停/恢复仿真。SKScene.isPaused 会正确扣除暂停时长，恢复时
+        // 不会把整段 inactive 时间当成一帧的巨大 dt 去积分，从而避免物理跳变→深穿透→求解器抖动掉帧。
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(appWillResignActive),
+            name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(appDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
+
+    @objc private func appWillResignActive() {
+        scene.isPaused = true
+        scene.setMotionEnabled(false)
+    }
+
+    @objc private func appDidBecomeActive() {
+        guard window != nil else { return }
+        scene.isPaused = false
+        scene.setMotionEnabled(motionDesired)
     }
 
     public func setItems(_ items: [Item], cellProvider: @escaping (Item) -> UIView) {

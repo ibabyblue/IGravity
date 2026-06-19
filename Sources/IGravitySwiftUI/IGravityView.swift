@@ -62,9 +62,30 @@ public struct IGravityView<Item: Hashable, Cell: View>: View {
 @MainActor
 final class SceneHolder: ObservableObject {
     let scene: IGravityScene
+    private weak var controller: IGravityController?
 
     init(configuration: IGravityConfiguration) {
         scene = IGravityScene(configuration: configuration)
+        // 用 NotificationCenter 监听 active 状态（scenePhase 在 UIHostingController 宿主环境下不可靠）：
+        // inactive（含下拉控制中心/通知中心）时暂停渲染，恢复时重置节拍，避免持续掉帧。
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(appWillResignActive),
+            name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(appDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
+
+    @objc private func appWillResignActive() {
+        scene.isPaused = true
+        scene.setMotionEnabled(false)
+    }
+
+    @objc private func appDidBecomeActive() {
+        scene.isPaused = false
+        scene.setMotionEnabled(controller?.motionDesired ?? true)
     }
 
     func scene(size: CGSize) -> IGravityScene {
@@ -72,7 +93,10 @@ final class SceneHolder: ObservableObject {
         return scene
     }
 
-    func bindController(_ controller: IGravityController) { controller.attach(scene) }
+    func bindController(_ controller: IGravityController) {
+        self.controller = controller
+        controller.attach(scene)
+    }
 
     func handleTap(at point: CGPoint) {
         // SwiftUI 左上原点 → SpriteKit 左下原点：翻 y。
