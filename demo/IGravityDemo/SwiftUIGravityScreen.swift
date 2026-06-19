@@ -23,6 +23,7 @@ struct SwiftUIGravityScreen: View {
                     .fill(Color(hue: Double(id) / 20, saturation: 0.7, brightness: 0.9))
                     .frame(width: 56, height: 56)
             }
+            .ignoresSafeArea()   // 铺满整屏，球落到屏幕最底（与 UIKit 的 view.bounds 一致）
 
             // 命令式触发重新掉落：白色胶囊浮层，避免与底部球堆混在一起（与 UIKit 页一致）。
             Button("重新掉落") { controller.dropIn() }
