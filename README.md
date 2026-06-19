@@ -18,9 +18,13 @@ SpriteKit + CoreMotion. Available in both SwiftUI and UIKit flavors.
 - **Incremental diff** — updating items only removes balls whose token disappeared and adds new
   ones, preserving the resting state of unchanged balls.
 - **Generic + closure-rendered cells** — `IGravityView<Item>`; you return any `UIView` or SwiftUI
-  `View` per item. The package snapshots the view into a SpriteKit texture and does no networking.
+  `View` per item. The package snapshots it into a texture and renders each ball as a **perfect
+  circle** — your cell is clipped to the inscribed circle (a GPU-antialiased vector path, so it
+  stays crisp), matching the circular physics body. Any cell content works; no networking is done.
 - **Drop-in animation** — new balls stagger-fall from the top; call `dropIn()` / `controller.dropIn()`
   to re-trigger at any time.
+- **Background-safe** — the simulation pauses when the app resigns active (Control Center, lock
+  screen, app switcher) and resumes smoothly, with no time jump, ball teleport, or dropped frames.
 - **SwiftUI + UIKit** — both wrappers share the same `IGravityCore` physics engine.
 
 ## Requirements
@@ -148,6 +152,10 @@ public final class IGravityController: ObservableObject {
   responsible for supplying fully-rendered cell views with real content; the package does not
   perform any networking or image fetching.
 
+- **Balls are always circular** — your cell is clipped to the inscribed circle (diameter =
+  `min(cellWidth, cellHeight)`) so the visible ball exactly matches the circular physics body.
+  A plain square cell is fine; you don't need to round it yourself.
+
 - **Item must be uniquely Hashable** — IGravity diffs items by their hash token. If two items
   share the same hash, only one ball will appear (last-write-wins). Make sure your `Item` type
   has a correct `hashValue` / `Hashable` implementation.
@@ -163,15 +171,17 @@ public final class IGravityController: ObservableObject {
 - **SpriteKit + CoreMotion** — the package links `SpriteKit.framework` and
   `CoreMotion.framework`. Both are system frameworks; no third-party dependencies are added.
 
-- **iOS 16+ only** — the SwiftUI wrapper uses `onChange(of:)` with the two-parameter form
+- **iOS 16+ only** — the SwiftUI wrapper snapshots cells with `ImageRenderer`, which was
   introduced in iOS 16. The UIKit wrapper also targets iOS 16 for API consistency.
 
 ## Demo
 
-Open `demo/IGravityDemo.xcodeproj` and run on a simulator or device. The app has two tabs:
+Open `demo/IGravityDemo.xcodeproj` and run on a simulator or device. The app has two tabs, each
+filling the screen so balls pile at the very bottom, with a floating "重新掉落 / Drop again" button:
 
-- **UIKit** — 20 coloured circles fall and pile up; tap a ball to see an alert with its index.
-- **SwiftUI** — same scene with a "Drop again" button that re-triggers the fall animation.
+- **UIKit** — 20 coloured square cells, rendered as circles, fall and pile up; tap a ball to see
+  an alert with its index.
+- **SwiftUI** — the same scene driven by an `IGravityController` whose button re-triggers the fall.
 
 Tilt gravity is active on device; the simulator shows fixed downward gravity.
 
