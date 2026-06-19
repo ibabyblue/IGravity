@@ -6,8 +6,6 @@
 //  Copyright © 2026 ibabyblue. All rights reserved.
 //
 
-import CoreGraphics
-
 /// 平台无关的颜色值（各分量 0...1）。各平台 target 提供到原生颜色的转换。
 public struct IGravityRGBA: Equatable, Sendable {
     public var r: Double

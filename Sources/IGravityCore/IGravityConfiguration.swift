@@ -9,7 +9,7 @@
 import CoreGraphics
 
 /// 重力球的物理、入场、传感器与外观配置。所有字段都有合理默认值。
-public struct IGravityConfiguration {
+public struct IGravityConfiguration: Sendable {
     /// 重力加速度量级。
     public var gravityStrength: CGFloat = 9.8
     /// 碰撞回弹系数 0...1。
