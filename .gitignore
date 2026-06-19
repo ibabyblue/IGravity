@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+# Xcode 个人状态（任意层级，含 demo/ 下的工程）
+xcuserdata/
+*.xcuserstate
+**/xcshareddata/IDEWorkspaceChecks.plist
+
+# superpowers 规划产物（plan/spec），本地保留不入库
+docs/
