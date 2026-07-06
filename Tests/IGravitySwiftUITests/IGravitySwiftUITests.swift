@@ -46,4 +46,44 @@ final class IGravityControllerTests: XCTestCase {
         controller.stopMotion()
         XCTAssertEqual(scene.ballCount, 0)
     }
+
+    func test_imageView_acceptsURLItems() {
+        let url = URL(string: "https://example.com/1.png")!
+        _ = IGravityImageView([1], imageURL: { _ in url }, diameter: 56)
+    }
+
+    func test_imageSceneHolderDeinitCancelsPendingImageLoads() {
+        let loader = MockImageLoader()
+        let url = URL(string: "https://example.com/1.png")!
+        var operation: MockImageLoadOperation?
+
+        do {
+            let holder = ImageSceneHolder(configuration: IGravityConfiguration(), imageLoader: loader)
+            holder.updateImageItems(items: [1], imageURL: { _ in url }, diameter: 56, placeholderColor: .clear, onSelect: nil)
+            operation = loader.operation(for: url)
+            XCTAssertFalse(operation?.isCancelled ?? true)
+        }
+
+        XCTAssertTrue(operation?.isCancelled ?? false)
+    }
+
+}
+
+private final class MockImageLoadOperation: IGravityImageLoadOperation {
+    private(set) var isCancelled = false
+    func cancel() { isCancelled = true }
+}
+
+private final class MockImageLoader: IGravityImageLoading {
+    private var operations: [URL: MockImageLoadOperation] = [:]
+
+    func loadImage(with url: URL, completion: @escaping (UIImage?) -> Void) -> IGravityImageLoadOperation? {
+        let operation = MockImageLoadOperation()
+        operations[url] = operation
+        return operation
+    }
+
+    func operation(for url: URL) -> MockImageLoadOperation? {
+        operations[url]
+    }
 }

@@ -11,7 +11,7 @@ import SpriteKit
 import IGravityCore
 
 /// 重力物理球墙（UIKit）：球受重力掉落、碰撞堆叠，倾斜手机随重力滚动，点击回调。
-/// 节点视图由使用方提供，组件不加载图片。
+/// 支持使用方提供 UIView cell，或直接传入图片 URL 由组件异步加载。
 ///
 /// ```swift
 /// let view = IGravityView<Sneaker>()
@@ -25,13 +25,26 @@ public final class IGravityView<Item: Hashable>: UIView {
     private let configuration: IGravityConfiguration
     private let skView = SKView()
     private let scene: IGravityScene
+    private let imageLoader: IGravityImageLoading
     private var items: [Item] = []
     private var cellProvider: ((Item) -> UIView)?
     private var motionDesired = true
+    private var imageURLsByToken: [AnyHashable: URL] = [:]
+    private var loadedImageURLsByToken: [AnyHashable: URL] = [:]
+    nonisolated(unsafe) private var imageOperationsByToken: [AnyHashable: IGravityImageLoadOperation] = [:]
 
     public init(configuration: IGravityConfiguration = .init()) {
         self.configuration = configuration
         self.scene = IGravityScene(configuration: configuration)
+        self.imageLoader = SDWebImageGravityImageLoader.shared
+        super.init(frame: .zero)
+        commonInit()
+    }
+
+    init(configuration: IGravityConfiguration = .init(), imageLoader: IGravityImageLoading) {
+        self.configuration = configuration
+        self.scene = IGravityScene(configuration: configuration)
+        self.imageLoader = imageLoader
         super.init(frame: .zero)
         commonInit()
     }
@@ -65,7 +78,11 @@ public final class IGravityView<Item: Hashable>: UIView {
             name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
-    deinit { NotificationCenter.default.removeObserver(self) }
+    deinit {
+        imageOperationsByToken.values.forEach { $0.cancel() }
+        imageOperationsByToken.removeAll()
+        NotificationCenter.default.removeObserver(self)
+    }
 
     @objc private func appWillResignActive() {
         scene.isPaused = true
@@ -79,9 +96,77 @@ public final class IGravityView<Item: Hashable>: UIView {
     }
 
     public func setItems(_ items: [Item], cellProvider: @escaping (Item) -> UIView) {
+        cancelImageLoads()
+        imageURLsByToken.removeAll()
+        loadedImageURLsByToken.removeAll()
         self.items = items
         self.cellProvider = cellProvider
         rebuild()
+    }
+
+    public func setImageItems(_ items: [Item],
+                              imageURL: @escaping (Item) -> URL?,
+                              diameter: CGFloat,
+                              placeholderColor: UIColor = UIColor(white: 0.9, alpha: 1)) {
+        self.items = items
+        cellProvider = nil
+
+        let placeholder = IGravityImageTextureRenderer.placeholder(diameter: diameter, color: placeholderColor)
+        let balls: [IGravityBall] = items.compactMap { item in
+            guard let cgImage = placeholder else { return nil }
+            return IGravityBall(token: AnyHashable(item), cgImage: cgImage, diameter: diameter) { [weak self] in
+                self?.onSelect?(item)
+            }
+        }
+
+        let currentTokens = Set(balls.map(\.token))
+        for token in Array(imageOperationsByToken.keys) where !currentTokens.contains(token) {
+            imageOperationsByToken[token]?.cancel()
+            imageOperationsByToken[token] = nil
+            imageURLsByToken[token] = nil
+            loadedImageURLsByToken[token] = nil
+        }
+
+        scene.applyBalls(balls, refreshKeptContent: false)
+
+        var seenImageTokens = Set<AnyHashable>()
+        for item in items {
+            let token = AnyHashable(item)
+            guard seenImageTokens.insert(token).inserted else { continue }
+            guard let url = imageURL(item) else {
+                imageOperationsByToken[token]?.cancel()
+                imageOperationsByToken[token] = nil
+                imageURLsByToken[token] = nil
+                loadedImageURLsByToken[token] = nil
+                if let placeholder {
+                    scene.updateBall(token: token, cgImage: placeholder, diameter: diameter)
+                }
+                continue
+            }
+
+            let previousURL = imageURLsByToken[token]
+            if previousURL != url {
+                imageOperationsByToken[token]?.cancel()
+                imageOperationsByToken[token] = nil
+                imageURLsByToken[token] = url
+                loadedImageURLsByToken[token] = nil
+                if let placeholder {
+                    scene.updateBall(token: token, cgImage: placeholder, diameter: diameter)
+                }
+            }
+
+            guard loadedImageURLsByToken[token] != url, imageOperationsByToken[token] == nil else { continue }
+            imageOperationsByToken[token] = imageLoader.loadImage(with: url) { [weak self] image in
+                guard let self, self.imageURLsByToken[token] == url else { return }
+                self.imageOperationsByToken[token] = nil
+                guard let image,
+                      let cgImage = IGravityImageTextureRenderer.cgImage(from: image, diameter: diameter) else {
+                    return
+                }
+                self.loadedImageURLsByToken[token] = url
+                self.scene.updateBall(token: token, cgImage: cgImage, diameter: diameter)
+            }
+        }
     }
 
     public func reloadData() { rebuild() }
@@ -128,6 +213,11 @@ public final class IGravityView<Item: Hashable>: UIView {
             }
         }
         scene.applyBalls(balls)
+    }
+
+    private func cancelImageLoads() {
+        imageOperationsByToken.values.forEach { $0.cancel() }
+        imageOperationsByToken.removeAll()
     }
 
     @objc private func handleTapGesture(_ gr: UITapGestureRecognizer) {

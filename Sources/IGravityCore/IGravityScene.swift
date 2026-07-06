@@ -71,8 +71,8 @@ public final class IGravityScene: SKScene {
     public var ballCount: Int { nodesByToken.count }
     public func ballNode(for token: AnyHashable) -> IGravityBallNode? { nodesByToken[token] }
 
-    /// 按 token 增量更新：新增掉落、删除移除、保留仅刷新回调。
-    public func applyBalls(_ balls: [IGravityBall]) {
+    /// 按 token 增量更新：新增掉落、删除移除、保留节点默认刷新内容与回调。
+    public func applyBalls(_ balls: [IGravityBall], refreshKeptContent: Bool = true) {
         let incoming = balls.map { $0.token }
         let diff = diffTokens(current: Array(nodesByToken.keys), incoming: incoming)
         let ballByToken = Dictionary(balls.map { ($0.token, $0) }, uniquingKeysWith: { first, _ in first })
@@ -82,10 +82,19 @@ public final class IGravityScene: SKScene {
             nodesByToken[token] = nil
         }
         for token in diff.kept {
-            if let ball = ballByToken[token] { nodesByToken[token]?.onSelect = ball.onSelect }
+            if let ball = ballByToken[token], let node = nodesByToken[token] {
+                node.onSelect = ball.onSelect
+                if refreshKeptContent {
+                    node.updateTexture(SKTexture(cgImage: ball.cgImage), diameter: ball.diameter)
+                }
+            }
         }
         let newBalls = diff.added.compactMap { ballByToken[$0] }
         addBalls(newBalls)
+    }
+
+    public func updateBall(token: AnyHashable, cgImage: CGImage, diameter: CGFloat) {
+        nodesByToken[token]?.updateTexture(SKTexture(cgImage: cgImage), diameter: diameter)
     }
 
     private func addBalls(_ balls: [IGravityBall]) {

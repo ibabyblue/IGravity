@@ -51,4 +51,91 @@ final class IGravityViewTests: XCTestCase {
         view.sceneForTesting.handleTap(atScenePoint: CGPoint(x: 100, y: 100))
         XCTAssertEqual(picked, 42)
     }
+
+    func test_setImageItems_updatesOnlyLoadedBallTexture() {
+        let loader = MockImageLoader()
+        let view = IGravityView<Int>(imageLoader: loader)
+        view.frame = CGRect(x: 0, y: 0, width: 200, height: 200)
+        let url1 = URL(string: "https://example.com/1.png")!
+        let url2 = URL(string: "https://example.com/2.png")!
+
+        view.setImageItems([1, 2], imageURL: { $0 == 1 ? url1 : url2 }, diameter: 56)
+        let node1 = view.sceneForTesting.ballNode(for: AnyHashable(1))!
+        let node2 = view.sceneForTesting.ballNode(for: AnyHashable(2))!
+        let originalTexture2 = node2.fillTexture
+
+        loader.complete(url1, image: makeImage(.red))
+
+        XCTAssertTrue(view.sceneForTesting.ballNode(for: AnyHashable(1)) === node1)
+        XCTAssertTrue(view.sceneForTesting.ballNode(for: AnyHashable(2)) === node2)
+        XCTAssertEqual(node1.diameter, 56, accuracy: 1e-6)
+        XCTAssertTrue(node2.fillTexture === originalTexture2)
+    }
+
+    func test_setImageItems_ignoresStaleLoadAfterURLChanges() {
+        let loader = MockImageLoader()
+        let view = IGravityView<Int>(imageLoader: loader)
+        let oldURL = URL(string: "https://example.com/old.png")!
+        let newURL = URL(string: "https://example.com/new.png")!
+
+        view.setImageItems([1], imageURL: { _ in oldURL }, diameter: 56)
+        view.setImageItems([1], imageURL: { _ in newURL }, diameter: 56)
+        let node = view.sceneForTesting.ballNode(for: AnyHashable(1))!
+        let placeholderTexture = node.fillTexture
+
+        loader.complete(oldURL, image: makeImage(.red))
+        XCTAssertTrue(node.fillTexture === placeholderTexture)
+
+        loader.complete(newURL, image: makeImage(.green))
+        XCTAssertFalse(node.fillTexture === placeholderTexture)
+    }
+
+    func test_deinitCancelsPendingImageLoads() {
+        let loader = MockImageLoader()
+        let url = URL(string: "https://example.com/1.png")!
+        var operation: MockImageLoadOperation?
+
+        do {
+            let view = IGravityView<Int>(imageLoader: loader)
+            view.setImageItems([1], imageURL: { _ in url }, diameter: 56)
+            operation = loader.operation(for: url)
+            XCTAssertFalse(operation?.isCancelled ?? true)
+        }
+
+        XCTAssertTrue(operation?.isCancelled ?? false)
+    }
+
+    private func makeImage(_ color: UIColor) -> UIImage {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 12))
+        return renderer.image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 12, height: 12))
+        }
+    }
+}
+
+private final class MockImageLoadOperation: IGravityImageLoadOperation {
+    private(set) var isCancelled = false
+    func cancel() { isCancelled = true }
+}
+
+private final class MockImageLoader: IGravityImageLoading {
+    private var completions: [URL: [(UIImage?) -> Void]] = [:]
+    private var operations: [URL: MockImageLoadOperation] = [:]
+
+    func loadImage(with url: URL, completion: @escaping (UIImage?) -> Void) -> IGravityImageLoadOperation? {
+        completions[url, default: []].append(completion)
+        let operation = MockImageLoadOperation()
+        operations[url] = operation
+        return operation
+    }
+
+    func complete(_ url: URL, image: UIImage?) {
+        let callbacks = completions.removeValue(forKey: url) ?? []
+        callbacks.forEach { $0(image) }
+    }
+
+    func operation(for url: URL) -> MockImageLoadOperation? {
+        operations[url]
+    }
 }

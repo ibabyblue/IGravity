@@ -1,0 +1,15 @@
+{
+  "originHash" : "2616fa069d280407b0f2f9e29ee2b4b9c1aeda68006f17e393e287bdce995de7",
+  "pins" : [
+    {
+      "identity" : "sdwebimage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SDWebImage/SDWebImage.git",
+      "state" : {
+        "revision" : "2de3a496eaf6df9a1312862adcfd54acd73c39c0",
+        "version" : "5.21.7"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -16,28 +16,52 @@ public final class IGravityBallNode: SKShapeNode {
     public let token: AnyHashable
     public var onSelect: () -> Void
     /// 直径（点）。SKShapeNode 无 size，落点重播等逻辑用它。
-    public let diameter: CGFloat
+    public private(set) var diameter: CGFloat
+    private let configuration: IGravityConfiguration
 
     public init(token: AnyHashable, texture: SKTexture, diameter: CGFloat,
                 configuration: IGravityConfiguration, onSelect: @escaping () -> Void) {
         self.token = token
         self.onSelect = onSelect
         self.diameter = diameter
+        self.configuration = configuration
         super.init()
 
-        let r = diameter / 2
-        path = CGPath(ellipseIn: CGRect(x: -r, y: -r, width: diameter, height: diameter), transform: nil)
+        updatePath(diameter: diameter)
         fillTexture = texture
         fillColor = .white            // fillTexture 需要非 clear 的 fillColor 才会按原色显示
         strokeColor = .clear
         isAntialiased = true
 
-        let body = SKPhysicsBody(circleOfRadius: r)
+        physicsBody = makePhysicsBody(diameter: diameter)
+    }
+
+    public func updateTexture(_ texture: SKTexture, diameter: CGFloat) {
+        fillTexture = texture
+        guard diameter != self.diameter else { return }
+
+        let velocity = physicsBody?.velocity
+        let angularVelocity = physicsBody?.angularVelocity
+        self.diameter = diameter
+        updatePath(diameter: diameter)
+        let body = makePhysicsBody(diameter: diameter)
+        if let velocity { body.velocity = velocity }
+        if let angularVelocity { body.angularVelocity = angularVelocity }
+        physicsBody = body
+    }
+
+    private func updatePath(diameter: CGFloat) {
+        let r = diameter / 2
+        path = CGPath(ellipseIn: CGRect(x: -r, y: -r, width: diameter, height: diameter), transform: nil)
+    }
+
+    private func makePhysicsBody(diameter: CGFloat) -> SKPhysicsBody {
+        let body = SKPhysicsBody(circleOfRadius: diameter / 2)
         body.restitution = configuration.restitution
         body.friction = configuration.friction
         body.linearDamping = configuration.linearDamping
         body.allowsRotation = true
-        physicsBody = body
+        return body
     }
 
     @available(*, unavailable)

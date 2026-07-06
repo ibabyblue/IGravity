@@ -14,18 +14,21 @@ import SpriteKit
 final class IGravitySceneTests: XCTestCase {
 
     /// 生成一张纯色 1x1 CGImage 供测试构造球。
-    private func makeImage() -> CGImage {
+    private func makeImage(red: CGFloat = 1, green: CGFloat = 0, blue: CGFloat = 0) -> CGImage {
         let cs = CGColorSpaceCreateDeviceRGB()
         let ctx = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8,
                             bytesPerRow: 4, space: cs,
                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        ctx.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        ctx.setFillColor(CGColor(red: red, green: green, blue: blue, alpha: 1))
         ctx.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
         return ctx.makeImage()!
     }
 
-    private func ball(_ id: Int, diameter: CGFloat = 40, onSelect: @escaping () -> Void = {}) -> IGravityBall {
-        IGravityBall(token: AnyHashable(id), cgImage: makeImage(), diameter: diameter, onSelect: onSelect)
+    private func ball(_ id: Int,
+                      diameter: CGFloat = 40,
+                      cgImage: CGImage? = nil,
+                      onSelect: @escaping () -> Void = {}) -> IGravityBall {
+        IGravityBall(token: AnyHashable(id), cgImage: cgImage ?? makeImage(), diameter: diameter, onSelect: onSelect)
     }
 
     private func makeScene() -> IGravityScene {
@@ -49,6 +52,20 @@ final class IGravitySceneTests: XCTestCase {
         XCTAssertNil(scene.ballNode(for: AnyHashable(1)))           // removed
         XCTAssertNotNil(scene.ballNode(for: AnyHashable(4)))        // added
         XCTAssertTrue(scene.ballNode(for: AnyHashable(2)) === kept) // kept same node
+    }
+
+    func test_applyBalls_refreshesKeptBallContentWithoutReplacingNode() {
+        let scene = makeScene()
+        scene.applyBalls([ball(1, diameter: 40, cgImage: makeImage(red: 1, green: 0, blue: 0))])
+        let kept = scene.ballNode(for: AnyHashable(1))!
+        kept.position = CGPoint(x: 120, y: 140)
+
+        scene.applyBalls([ball(1, diameter: 80, cgImage: makeImage(red: 0, green: 1, blue: 0))])
+
+        let updated = scene.ballNode(for: AnyHashable(1))!
+        XCTAssertTrue(updated === kept)
+        XCTAssertEqual(updated.diameter, 80, accuracy: 1e-6)
+        XCTAssertEqual(updated.position, CGPoint(x: 120, y: 140))
     }
 
     func test_configuration_pluggedIntoBallPhysics() {

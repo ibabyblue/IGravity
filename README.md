@@ -5,7 +5,7 @@ device to roll them in any direction. Tap a ball to fire a selection callback. P
 SpriteKit + CoreMotion. Available in both SwiftUI and UIKit flavors.
 
 ![iOS 16+](https://img.shields.io/badge/iOS-16%2B-blue)
-![Swift 6.2](https://img.shields.io/badge/Swift-6.2%2B-orange)
+![Swift 6.0](https://img.shields.io/badge/Swift-6.0%2B-orange)
 ![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -20,7 +20,9 @@ SpriteKit + CoreMotion. Available in both SwiftUI and UIKit flavors.
 - **Generic + closure-rendered cells** — `IGravityView<Item>`; you return any `UIView` or SwiftUI
   `View` per item. The package snapshots it into a texture and renders each ball as a **perfect
   circle** — your cell is clipped to the inscribed circle (a GPU-antialiased vector path, so it
-  stays crisp), matching the circular physics body. Any cell content works; no networking is done.
+  stays crisp), matching the circular physics body.
+- **URL image balls** — pass image URLs directly; IGravity uses SDWebImage to load and cache images,
+  then refreshes only the matching ball texture when each image finishes loading.
 - **Drop-in animation** — new balls stagger-fall from the top; call `dropIn()` / `controller.dropIn()`
   to re-trigger at any time.
 - **Background-safe** — the simulation pauses when the app resigns active (Control Center, lock
@@ -32,8 +34,8 @@ SpriteKit + CoreMotion. Available in both SwiftUI and UIKit flavors.
 | | Minimum |
 |---|---|
 | iOS | 16.0 |
-| Swift | 6.2 |
-| Xcode | 16.3 |
+| Swift | 6.0 |
+| Xcode | 16.0 |
 
 ## Installation
 
@@ -44,7 +46,7 @@ product(s) you need to your target. Or add to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ibabyblue/IGravity", from: "0.1.0")
+    .package(url: "https://github.com/ibabyblue/IGravity", from: "0.2.0")
 ],
 targets: [
     .target(name: "YourTarget", dependencies: [
@@ -56,6 +58,7 @@ targets: [
 ```
 
 `IGravity-Core` is pulled in automatically as a transitive dependency of either product.
+`IGravity-UIKit` and `IGravity-SwiftUI` depend on SDWebImage for URL image loading.
 
 ## Usage
 
@@ -84,7 +87,14 @@ final class TagWallViewController: UIViewController {
 ```
 
 `Item` must conform to `Hashable`. Balls are diff'd by hash token — duplicate tokens are silently
-deduplicated (last one wins).
+deduplicated (first one wins).
+
+For URL-backed image balls, let IGravity load images with SDWebImage and refresh each ball texture
+automatically:
+
+```swift
+gravity.setImageItems(users, imageURL: { $0.avatarURL }, diameter: 56)
+```
 
 ### SwiftUI
 
@@ -110,6 +120,16 @@ struct TagWallView: View {
 ```
 
 `IGravityController` is optional — omit it if you don't need programmatic control.
+
+For SwiftUI URL-backed image balls:
+
+```swift
+IGravityImageView(users,
+                  imageURL: { $0.avatarURL },
+                  diameter: 56,
+                  controller: controller,
+                  onSelect: { print("tapped:", $0.name) })
+```
 
 ## Configuration
 
@@ -148,17 +168,17 @@ public final class IGravityController: ObservableObject {
 
 ## Notes and Caveats
 
-- **No image loading** — the package snapshots your cell view into a SpriteKit texture. You are
-  responsible for supplying fully-rendered cell views with real content; the package does not
-  perform any networking or image fetching.
+- **Two rendering modes** — custom cell APIs snapshot your fully-rendered `UIView` / SwiftUI `View`
+  into a SpriteKit texture. URL image APIs load through SDWebImage and update the matching ball
+  texture automatically when the image is ready.
 
 - **Balls are always circular** — your cell is clipped to the inscribed circle (diameter =
   `min(cellWidth, cellHeight)`) so the visible ball exactly matches the circular physics body.
   A plain square cell is fine; you don't need to round it yourself.
 
-- **Item must be uniquely Hashable** — IGravity diffs items by their hash token. If two items
-  share the same hash, only one ball will appear (last-write-wins). Make sure your `Item` type
-  has a correct `hashValue` / `Hashable` implementation.
+- **Item must be uniquely Hashable** — IGravity diffs items by `Hashable` identity. If duplicate
+  equal items are supplied, only one ball will appear (first-write-wins). Make sure your `Item`
+  type has a stable `Hashable` implementation.
 
 - **Tilt gravity requires a real device** — the iOS Simulator has no motion sensor. When
   CoreMotion is unavailable, IGravity silently falls back to fixed downward gravity
@@ -168,25 +188,27 @@ public final class IGravityController: ObservableObject {
   Beyond ~40 balls the simulation becomes visually cluttered and frame rate may drop on older
   devices. There is no hard limit, but 20–30 is the sweet spot.
 
-- **SpriteKit + CoreMotion** — the package links `SpriteKit.framework` and
-  `CoreMotion.framework`. Both are system frameworks; no third-party dependencies are added.
+- **SpriteKit + CoreMotion + SDWebImage** — the package links `SpriteKit.framework`,
+  `CoreMotion.framework`, and SDWebImage for URL image loading.
 
 - **iOS 16+ only** — the SwiftUI wrapper snapshots cells with `ImageRenderer`, which was
   introduced in iOS 16. The UIKit wrapper also targets iOS 16 for API consistency.
 
 ## Demo
 
-Open `demo/IGravityDemo.xcodeproj` and run on a simulator or device. The app has two tabs, each
+Open `demo/IGravityDemo.xcodeproj` and run on a simulator or device. The app has four tabs, each
 filling the screen so balls pile at the very bottom, with a floating "重新掉落 / Drop again" button:
 
 - **UIKit** — 20 coloured square cells, rendered as circles, fall and pile up; tap a ball to see
   an alert with its index.
-- **SwiftUI** — the same scene driven by an `IGravityController` whose button re-triggers the fall.
+- **SwiftUI** — the same scene driven by an `IGravityController`; tap a ball to see an alert.
+- **UIKit Images** — URL-backed image balls using `setImageItems(_:imageURL:diameter:)`; tap a ball
+  to see its URL.
+- **SwiftUI Images** — URL-backed image balls using `IGravityImageView`; tap a ball to see its URL.
 
 Tilt gravity is active on device; the simulator shows fixed downward gravity.
 
 ## Out of Scope
 
-- Image loading / networking (you supply cell views)
 - macOS / Mac Catalyst
 - CocoaPods (SPM only)
