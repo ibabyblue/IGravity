@@ -9,8 +9,9 @@
 import SwiftUI
 import IGravityCore
 
+/// SwiftUI color conversion for the platform-independent gravity color value.
 public extension IGravityRGBA {
-    /// 转 SwiftUI 颜色。
+    /// The equivalent SwiftUI color in the sRGB color space.
     var color: Color {
         Color(.sRGB, red: r, green: g, blue: b, opacity: a)
     }

@@ -46,7 +46,7 @@ product(s) you need to your target. Or add to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ibabyblue/IGravity", from: "0.2.0")
+    .package(url: "https://github.com/ibabyblue/IGravity", from: "0.2.1")
 ],
 targets: [
     .target(name: "YourTarget", dependencies: [
@@ -59,6 +59,23 @@ targets: [
 
 `IGravity-Core` is pulled in automatically as a transitive dependency of either product.
 `IGravity-UIKit` and `IGravity-SwiftUI` depend on SDWebImage for URL image loading.
+
+## Documentation
+
+The examples below are the shortest path to integration. For lifecycle behavior, identity rules,
+image request handling, and module API navigation, use the DocC guides:
+
+- **Core** — [IGravityCore](Sources/IGravityCore/IGravityCore.docc/IGravityCore.md)
+  - [Physics Configuration](Sources/IGravityCore/IGravityCore.docc/PhysicsConfiguration.md)
+  - [Scene Lifecycle](Sources/IGravityCore/IGravityCore.docc/SceneLifecycle.md)
+- **UIKit** — [IGravityUIKit](Sources/IGravityUIKit/IGravityUIKit.docc/IGravityUIKit.md)
+  - [UIKit Getting Started](Sources/IGravityUIKit/IGravityUIKit.docc/UIKitGettingStarted.md)
+  - [UIKit Image Balls](Sources/IGravityUIKit/IGravityUIKit.docc/UIKitImageBalls.md)
+- **SwiftUI** — [IGravitySwiftUI](Sources/IGravitySwiftUI/IGravitySwiftUI.docc/IGravitySwiftUI.md)
+  - [SwiftUI Getting Started](Sources/IGravitySwiftUI/IGravitySwiftUI.docc/SwiftUIGettingStarted.md)
+  - [SwiftUI Image Balls](Sources/IGravitySwiftUI/IGravitySwiftUI.docc/SwiftUIImageBalls.md)
+  - [SwiftUI Controller](Sources/IGravitySwiftUI/IGravitySwiftUI.docc/SwiftUIController.md)
+- **Runnable integration** — [IGravity Example](Example/README.md)
 
 ## Usage
 
@@ -194,17 +211,23 @@ public final class IGravityController: ObservableObject {
 - **iOS 16+ only** — the SwiftUI wrapper snapshots cells with `ImageRenderer`, which was
   introduced in iOS 16. The UIKit wrapper also targets iOS 16 for API consistency.
 
-## Demo
+## Example Application
 
-Open `demo/IGravityDemo.xcodeproj` and run on a simulator or device. The app has four tabs, each
-filling the screen so balls pile at the very bottom, with a floating "重新掉落 / Drop again" button:
+Open `Example/IGravityDemo.xcodeproj` and run the shared `IGravityDemo` scheme on a simulator or
+device. The app references the package through the local repository path and remains outside the
+library products and targets. See [Example/README.md](Example/README.md) for build and test commands.
 
-- **UIKit** — 20 coloured square cells, rendered as circles, fall and pile up; tap a ball to see
-  an alert with its index.
-- **SwiftUI** — the same scene driven by an `IGravityController`; tap a ball to see an alert.
-- **UIKit Images** — URL-backed image balls using `setImageItems(_:imageURL:diameter:)`; tap a ball
-  to see its URL.
-- **SwiftUI Images** — URL-backed image balls using `IGravityImageView`; tap a ball to see its URL.
+The app has four tabs, each filling the screen so balls pile at the very bottom, with a floating
+"重新掉落 / Drop again" button:
+
+- **UIKit** — [custom UIKit cells](Example/IGravityDemo/IGravityViewController.swift) fall and pile
+  up; tap a ball to see an alert with its index.
+- **SwiftUI** — [custom SwiftUI cells](Example/IGravityDemo/IGravityScreen.swift) use an
+  `IGravityController`; tap a ball to see an alert.
+- **UIKit Images** — [URL-backed UIKit image balls](Example/IGravityDemo/IGravityViewController.swift)
+  use `setImageItems(_:imageURL:diameter:)`; tap a ball to see its URL.
+- **SwiftUI Images** — [URL-backed SwiftUI image balls](Example/IGravityDemo/IGravityScreen.swift)
+  use `IGravityImageView`; tap a ball to see its URL.
 
 Tilt gravity is active on device; the simulator shows fixed downward gravity.
 

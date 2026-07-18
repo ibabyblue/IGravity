@@ -8,8 +8,15 @@
 
 import UIKit
 
-/// 把使用方提供的 UIView 快照成 CGImage，作为球纹理。
+/// Rasterization helpers that snapshot UIKit content into gravity-ball textures.
 enum BallSnapshot {
+    /// Renders a view hierarchy into a transparent Core Graphics image.
+    ///
+    /// The method uses the view's bounds when they have positive area and otherwise falls back to
+    /// its intrinsic content size. The circular outline is supplied later by ``IGravityBallNode``.
+    ///
+    /// - Parameter view: The UIKit view to lay out and render.
+    /// - Returns: The rendered image, or `nil` when the view has no usable size or conversion fails.
     @MainActor
     static func cgImage(from view: UIView) -> CGImage? {
         var size = view.bounds.size

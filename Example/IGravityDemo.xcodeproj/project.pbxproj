@@ -7,23 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		02CC1E694008268E9A0C7F7E /* IGravityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D9E3F07F7F0F43548A1253E /* IGravityViewController.swift */; };
-		19D48D20B5948616077CCF1A /* IGravityScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6387D2724B30249D683ACD8 /* IGravityScreen.swift */; };
+		1B08B0259231C5A832073F1D /* IGravityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B85ECECC2511E1118FBB577 /* IGravityViewController.swift */; };
 		3EDC1D91772FE2EECC121A46 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB5E9AE13B282583E7D2160 /* AppDelegate.swift */; };
 		42695C2CC354A3EF031DC610 /* IGravity-UIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2DBDB6A36C3DD13BBA38E97B /* IGravity-UIKit */; };
 		4592257A06CFC0C447BE0AD9 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD59BA4D6A4BB60CCBC87D2A /* SceneDelegate.swift */; };
 		8EA43C3E3BAFFC142A10BE3D /* RootTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E6064C1823FD2F8DF9ECA2 /* RootTabController.swift */; };
+		906EFDE992418ED9BA49AB2B /* IGravityScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19F24EF42692CDB54871C9B /* IGravityScreen.swift */; };
 		BEB361FE101002C82776BF2B /* IGravity-SwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB6446DC9ED0C20C118213FB /* IGravity-SwiftUI */; };
+		ED0C96CAB3C83726A6A207D9 /* DemoCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E68EBBAEA39D812105BB64 /* DemoCatalogTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		462F6D4E06F7F8819E5827AC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FFCC7CB017816DD19FBD3FBC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E28D99BC1868A0B7FBB969E;
+			remoteInfo = IGravityDemo;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		2451F903677DD246F07A19FB /* IGravity */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IGravity; path = ..; sourceTree = SOURCE_ROOT; };
-		3D9E3F07F7F0F43548A1253E /* IGravityViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IGravityViewController.swift; sourceTree = "<group>"; };
+		2B85ECECC2511E1118FBB577 /* IGravityViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IGravityViewController.swift; sourceTree = "<group>"; };
 		567428DFE05E07D0DB5A1136 /* IGravityDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = IGravityDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		62E6064C1823FD2F8DF9ECA2 /* RootTabController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabController.swift; sourceTree = "<group>"; };
+		6D1BFF9C8A76A5BCBBD5D760 /* IGravityDemoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IGravityDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6F558E116695DF6CEDAD5668 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A19F24EF42692CDB54871C9B /* IGravityScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IGravityScreen.swift; sourceTree = "<group>"; };
+		C7E68EBBAEA39D812105BB64 /* DemoCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoCatalogTests.swift; sourceTree = "<group>"; };
 		CD59BA4D6A4BB60CCBC87D2A /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		D6387D2724B30249D683ACD8 /* IGravityScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IGravityScreen.swift; sourceTree = "<group>"; };
 		FAB5E9AE13B282583E7D2160 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -44,11 +57,11 @@
 			isa = PBXGroup;
 			children = (
 				FAB5E9AE13B282583E7D2160 /* AppDelegate.swift */,
+				A19F24EF42692CDB54871C9B /* IGravityScreen.swift */,
+				2B85ECECC2511E1118FBB577 /* IGravityViewController.swift */,
 				6F558E116695DF6CEDAD5668 /* Info.plist */,
 				62E6064C1823FD2F8DF9ECA2 /* RootTabController.swift */,
 				CD59BA4D6A4BB60CCBC87D2A /* SceneDelegate.swift */,
-				D6387D2724B30249D683ACD8 /* IGravityScreen.swift */,
-				3D9E3F07F7F0F43548A1253E /* IGravityViewController.swift */,
 			);
 			path = IGravityDemo;
 			sourceTree = "<group>";
@@ -57,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				6E28047A22343D2AA474343E /* IGravityDemo */,
+				F8B350811616298534DAA941 /* IGravityDemoTests */,
 				D4D2EB6B641EFED74F925576 /* Packages */,
 				DB2AA58E04FE46BDCC4245EF /* Products */,
 			);
@@ -74,8 +88,17 @@
 			isa = PBXGroup;
 			children = (
 				567428DFE05E07D0DB5A1136 /* IGravityDemo.app */,
+				6D1BFF9C8A76A5BCBBD5D760 /* IGravityDemoTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		F8B350811616298534DAA941 /* IGravityDemoTests */ = {
+			isa = PBXGroup;
+			children = (
+				C7E68EBBAEA39D812105BB64 /* DemoCatalogTests.swift */,
+			);
+			path = IGravityDemoTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -100,6 +123,24 @@
 			productName = IGravityDemo;
 			productReference = 567428DFE05E07D0DB5A1136 /* IGravityDemo.app */;
 			productType = "com.apple.product-type.application";
+		};
+		ED559BCB718A1E8B26E5D7F6 /* IGravityDemoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ACBC2132134B678427ED888A /* Build configuration list for PBXNativeTarget "IGravityDemoTests" */;
+			buildPhases = (
+				14BCED0B0E246EAC89B38EEB /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				79349610793814CD8AAFE9C9 /* PBXTargetDependency */,
+			);
+			name = IGravityDemoTests;
+			packageProductDependencies = (
+			);
+			productName = IGravityDemoTests;
+			productReference = 6D1BFF9C8A76A5BCBBD5D760 /* IGravityDemoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -130,26 +171,61 @@
 			projectRoot = "";
 			targets = (
 				7E28D99BC1868A0B7FBB969E /* IGravityDemo */,
+				ED559BCB718A1E8B26E5D7F6 /* IGravityDemoTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		14BCED0B0E246EAC89B38EEB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED0C96CAB3C83726A6A207D9 /* DemoCatalogTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D193B882DA74CF6A131C207A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				3EDC1D91772FE2EECC121A46 /* AppDelegate.swift in Sources */,
+				906EFDE992418ED9BA49AB2B /* IGravityScreen.swift in Sources */,
+				1B08B0259231C5A832073F1D /* IGravityViewController.swift in Sources */,
 				8EA43C3E3BAFFC142A10BE3D /* RootTabController.swift in Sources */,
 				4592257A06CFC0C447BE0AD9 /* SceneDelegate.swift in Sources */,
-				19D48D20B5948616077CCF1A /* IGravityScreen.swift in Sources */,
-				02CC1E694008268E9A0C7F7E /* IGravityViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		79349610793814CD8AAFE9C9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7E28D99BC1868A0B7FBB969E /* IGravityDemo */;
+			targetProxy = 462F6D4E06F7F8819E5827AC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		16F40589450094E3ADAD8831 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ibabyblue.IGravityDemoTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.2;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IGravityDemo.app/IGravityDemo";
+			};
+			name = Release;
+		};
 		743BA348F31F6B31D57C466A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -167,6 +243,24 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		C18FA60A7E078170697759D6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ibabyblue.IGravityDemoTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.2;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IGravityDemo.app/IGravityDemo";
+			};
+			name = Debug;
 		};
 		C855EEC598E2FFA44939CDFD /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -313,6 +407,15 @@
 			buildConfigurations = (
 				C855EEC598E2FFA44939CDFD /* Debug */,
 				D7BD1A4AEE62A783BF9165DA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ACBC2132134B678427ED888A /* Build configuration list for PBXNativeTarget "IGravityDemoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C18FA60A7E078170697759D6 /* Debug */,
+				16F40589450094E3ADAD8831 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

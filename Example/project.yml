@@ -31,3 +31,23 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.ibabyblue.IGravityDemo
         GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: "6.2"
+  IGravityDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [IGravityDemoTests]
+    dependencies:
+      - target: IGravityDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ibabyblue.IGravityDemoTests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "6.2"
+schemes:
+  IGravityDemo:
+    build:
+      targets:
+        IGravityDemo: all
+    test:
+      targets:
+        - name: IGravityDemoTests
+          parallelizable: false

@@ -10,8 +10,11 @@ import UIKit
 import SpriteKit
 import IGravityCore
 
-/// 重力物理球墙（UIKit）：球受重力掉落、碰撞堆叠，倾斜手机随重力滚动，点击回调。
-/// 支持使用方提供 UIView cell，或直接传入图片 URL 由组件异步加载。
+/// A UIKit view that renders custom or remote-image content as gravity-driven balls.
+///
+/// Use ``setItems(_:cellProvider:)`` to snapshot caller-provided views, or
+/// ``setImageItems(_:imageURL:diameter:placeholderColor:)`` to let the package load remote images.
+/// Stable item identity preserves matching SpriteKit nodes across incremental updates.
 ///
 /// ```swift
 /// let view = IGravityView<Sneaker>()
@@ -20,19 +23,45 @@ import IGravityCore
 /// ```
 public final class IGravityView<Item: Hashable>: UIView {
 
+    /// The action invoked with the model represented by a selected ball.
     public var onSelect: ((Item) -> Void)?
 
+    /// The immutable settings used to create the gravity scene.
     private let configuration: IGravityConfiguration
+
+    /// The transparent SpriteKit view embedded edge-to-edge in this view.
     private let skView = SKView()
+
+    /// The long-lived gravity scene presented by the SpriteKit view.
     private let scene: IGravityScene
+
+    /// The loader used for URL-backed image balls.
     private let imageLoader: IGravityImageLoading
+
+    /// The ordered models supplied by the most recent item update.
     private var items: [Item] = []
+
+    /// The custom-view provider used by ``reloadData()``, or `nil` in URL image mode.
     private var cellProvider: ((Item) -> UIView)?
+
+    /// Whether device-driven gravity should run while the view is in a window.
     private var motionDesired = true
+
+    /// The latest requested URL for each live model token.
     private var imageURLsByToken: [AnyHashable: URL] = [:]
+
+    /// The URL whose image is currently installed for each token.
     private var loadedImageURLsByToken: [AnyHashable: URL] = [:]
+
+    /// The in-flight image operation for each token.
+    ///
+    /// The unsafe nonisolated annotation permits cancellation during synchronous deinitialization;
+    /// all normal mutation remains confined to the main actor.
     nonisolated(unsafe) private var imageOperationsByToken: [AnyHashable: IGravityImageLoadOperation] = [:]
 
+    /// Creates an empty gravity view using the shared SDWebImage loader.
+    ///
+    /// - Parameter configuration: The physics, motion, boundary, and appearance settings.
     public init(configuration: IGravityConfiguration = .init()) {
         self.configuration = configuration
         self.scene = IGravityScene(configuration: configuration)
@@ -41,6 +70,14 @@ public final class IGravityView<Item: Hashable>: UIView {
         commonInit()
     }
 
+    /// Creates an empty gravity view with an injectable image loader.
+    ///
+    /// This initializer supports deterministic tests while preserving the public initializer's
+    /// behavior.
+    ///
+    /// - Parameters:
+    ///   - configuration: The physics, motion, boundary, and appearance settings.
+    ///   - imageLoader: The loader used for URL-backed image requests.
     init(configuration: IGravityConfiguration = .init(), imageLoader: IGravityImageLoading) {
         self.configuration = configuration
         self.scene = IGravityScene(configuration: configuration)
@@ -49,9 +86,13 @@ public final class IGravityView<Item: Hashable>: UIView {
         commonInit()
     }
 
+    /// Storyboard and archive construction are unavailable because the view requires typed items.
+    ///
+    /// - Parameter coder: The decoder supplied by UIKit.
     @available(*, unavailable)
     public required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// Configures the embedded SpriteKit view, tap recognition, constraints, and activity observers.
     private func commonInit() {
         backgroundColor = .clear
         skView.backgroundColor = .clear
@@ -78,23 +119,34 @@ public final class IGravityView<Item: Hashable>: UIView {
             name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
+    /// Cancels all requests and removes activity observers before releasing the view.
     deinit {
         imageOperationsByToken.values.forEach { $0.cancel() }
         imageOperationsByToken.removeAll()
         NotificationCenter.default.removeObserver(self)
     }
 
+    /// Pauses rendering and motion sampling before the application becomes inactive.
     @objc private func appWillResignActive() {
         scene.isPaused = true
         scene.setMotionEnabled(false)
     }
 
+    /// Resumes an attached scene and restores the caller's motion preference.
     @objc private func appDidBecomeActive() {
         guard window != nil else { return }
         scene.isPaused = false
         scene.setMotionEnabled(motionDesired)
     }
 
+    /// Replaces the current data with custom UIKit views rendered as ball textures.
+    ///
+    /// Switching to custom-view mode cancels all image requests and clears URL bookkeeping before
+    /// snapshotting the supplied items.
+    ///
+    /// - Parameters:
+    ///   - items: The ordered, hashable models to represent.
+    ///   - cellProvider: A closure that creates the UIKit content for each model.
     public func setItems(_ items: [Item], cellProvider: @escaping (Item) -> UIView) {
         cancelImageLoads()
         imageURLsByToken.removeAll()
@@ -104,6 +156,17 @@ public final class IGravityView<Item: Hashable>: UIView {
         rebuild()
     }
 
+    /// Replaces the current data with fixed-diameter balls backed by remote images.
+    ///
+    /// Each ball appears immediately with the placeholder color. Removed tokens cancel their
+    /// requests, changed URLs invalidate older results, and a completion updates only the token
+    /// whose latest requested URL still matches, preventing stale-image replacement.
+    ///
+    /// - Parameters:
+    ///   - items: The ordered, hashable models to represent.
+    ///   - imageURL: A closure that returns a remote image URL, or `nil` to retain the placeholder.
+    ///   - diameter: The diameter of every image ball, in points.
+    ///   - placeholderColor: The color shown before or instead of a loaded image.
     public func setImageItems(_ items: [Item],
                               imageURL: @escaping (Item) -> URL?,
                               diameter: CGFloat,
@@ -169,12 +232,23 @@ public final class IGravityView<Item: Hashable>: UIView {
         }
     }
 
+    /// Rebuilds custom-view balls from the latest items and cell provider.
+    ///
+    /// This method has no effect while the view is configured for URL image mode.
     public func reloadData() { rebuild() }
 
+    /// Records an enabled motion preference and starts device-driven gravity when available.
     public func startMotion() { motionDesired = true; scene.setMotionEnabled(true) }
+
+    /// Records a disabled motion preference and restores downward scene gravity.
     public func stopMotion() { motionDesired = false; scene.setMotionEnabled(false) }
+
+    /// Replays the scene's top-edge drop-in motion.
     public func dropIn() { scene.dropIn() }
 
+    /// Keeps the scene sized to the view and presents it after the first positive-area layout.
+    ///
+    /// The first presentation replays drop-in when balls were configured before layout completed.
     public override func layoutSubviews() {
         super.layoutSubviews()
         if skView.scene == nil, bounds.width > 0, bounds.height > 0 {
@@ -186,6 +260,9 @@ public final class IGravityView<Item: Hashable>: UIView {
         }
     }
 
+    /// Starts or pauses scene simulation as the view enters or leaves a window.
+    ///
+    /// Reattachment restores the caller's recorded motion preference.
     public override func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil {
@@ -197,6 +274,10 @@ public final class IGravityView<Item: Hashable>: UIView {
         }
     }
 
+    /// Snapshots the latest custom views and reconciles them with the scene.
+    ///
+    /// Models whose providers produce a zero-sized or unrenderable view are omitted after an
+    /// assertion in debug builds.
     private func rebuild() {
         guard let provider = cellProvider else { return }
         let balls: [IGravityBall] = items.compactMap { item in
@@ -215,20 +296,30 @@ public final class IGravityView<Item: Hashable>: UIView {
         scene.applyBalls(balls)
     }
 
+    /// Cancels and forgets every in-flight image request.
     private func cancelImageLoads() {
         imageOperationsByToken.values.forEach { $0.cancel() }
         imageOperationsByToken.removeAll()
     }
 
+    /// Converts a tap gesture location into a testable selection request.
+    ///
+    /// - Parameter gr: The tap recognizer attached to this gravity view.
     @objc private func handleTapGesture(_ gr: UITapGestureRecognizer) {
         selectItem(at: gr.location(in: self))
     }
 
     // MARK: Testing hooks
 
+    /// The long-lived gravity scene exposed to the package's test target.
     var sceneForTesting: IGravityScene { scene }
 
-    /// 把视图坐标换算到场景坐标并命中（等价 tap 路径）。
+    /// Converts a view-space point into scene coordinates and performs ball hit testing.
+    ///
+    /// This method follows the same path as the tap recognizer and has no effect before the scene
+    /// is presented.
+    ///
+    /// - Parameter point: The location in this view's coordinate system.
     func selectItem(at point: CGPoint) {
         guard skView.scene != nil else { return }
         let scenePoint = skView.convert(point, to: scene)

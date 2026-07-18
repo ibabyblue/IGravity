@@ -9,8 +9,9 @@
 import UIKit
 import IGravityCore
 
+/// UIKit color conversion for the platform-independent gravity color value.
 public extension IGravityRGBA {
-    /// 转 UIKit 原生颜色。
+    /// The equivalent UIKit color.
     var uiColor: UIColor {
         UIColor(red: CGFloat(r), green: CGFloat(g), blue: CGFloat(b), alpha: CGFloat(a))
     }

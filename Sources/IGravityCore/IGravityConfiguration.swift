@@ -8,26 +8,41 @@
 
 import CoreGraphics
 
-/// 重力球的物理、入场、传感器与外观配置。所有字段都有合理默认值。
+/// The physics, entry animation, motion, boundary, and appearance settings for a gravity scene.
+///
+/// Every property has a usable default, so an empty initialization creates a downward-gravity
+/// scene with motion sensing, collision walls, staggered drop-in, and a transparent background.
 public struct IGravityConfiguration: Sendable {
-    /// 重力加速度量级。
+    /// The magnitude used when mapping downward or device gravity into scene coordinates.
     public var gravityStrength: CGFloat = 9.8
-    /// 碰撞回弹系数 0...1。
+
+    /// The collision restitution coefficient, typically in the closed range `0...1`.
     public var restitution: CGFloat = 0.3
-    /// 摩擦系数。
+
+    /// The friction coefficient applied to balls and container walls.
     public var friction: CGFloat = 0.4
-    /// 线性阻尼，抑制永久滚动。
+
+    /// The linear damping used to reduce persistent rolling and translation.
     public var linearDamping: CGFloat = 0.1
-    /// 数据变更时新球从顶部错峰掉落。
+
+    /// Whether newly added balls spawn near the top and fall into the scene.
     public var dropInEnabled: Bool = true
-    /// 各球起落时刻在 [0, window] 内随机分布（秒）。
+
+    /// The value that controls the vertical spread of staggered top-edge spawn positions.
+    ///
+    /// The scene converts this value into a point span while constraining every ball to the closed
+    /// container bounds.
     public var dropStaggerWindow: CGFloat = 0.4
-    /// 启用 CoreMotion，倾斜手机改变重力方向。
+
+    /// Whether callers may use Core Motion to change gravity by tilting the device.
     public var motionEnabled: Bool = true
-    /// 容器四壁碰撞，防止球飞出。
+
+    /// Whether the scene creates collision edges around all four container sides.
     public var wallsEnabled: Bool = true
-    /// 场景背景色（默认透明）。
+
+    /// The platform-independent scene background color.
     public var sceneBackground: IGravityRGBA = .clear
 
+    /// Creates a configuration with the package defaults.
     public init() {}
 }

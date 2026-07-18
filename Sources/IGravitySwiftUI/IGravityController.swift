@@ -9,20 +9,35 @@
 import SwiftUI
 import IGravityCore
 
-/// SwiftUI 命令式控制句柄：持有底层 scene 的弱引用，转发 dropIn/startMotion/stopMotion。
+/// A main-actor command handle for controlling the scene owned by a SwiftUI gravity view.
+///
+/// Pass an instance to ``IGravityView`` or ``IGravityImageView`` when imperative drop-in or motion
+/// commands are needed. The controller keeps only a weak reference to the attached scene.
 @MainActor
 public final class IGravityController: ObservableObject {
+    /// The scene currently attached by a SwiftUI gravity view.
     private weak var scene: IGravityScene?
 
-    /// 记录用户对 motion 的意愿，防止 onAppear 覆盖显式 stopMotion() 的结果。
+    /// Whether the caller currently wants device-driven gravity to run.
+    ///
+    /// SwiftUI lifecycle callbacks consult this value so a later appearance or foreground event
+    /// does not override an explicit call to ``stopMotion()``.
     public private(set) var motionDesired = true
 
+    /// Creates an unattached controller whose initial motion preference is enabled.
     public init() {}
 
-    /// 由 IGravityView 在 onAppear 时绑定，外部请勿直接调用。
+    /// Attaches the scene owned by a SwiftUI gravity view.
+    ///
+    /// - Parameter scene: The scene that receives subsequent commands.
     func attach(_ scene: IGravityScene) { self.scene = scene }
 
+    /// Replays the attached scene's top-edge drop-in motion.
     public func dropIn() { scene?.dropIn() }
+
+    /// Records an enabled motion preference and starts device-driven gravity when available.
     public func startMotion() { motionDesired = true; scene?.setMotionEnabled(true) }
+
+    /// Records a disabled motion preference and restores downward scene gravity.
     public func stopMotion() { motionDesired = false; scene?.setMotionEnabled(false) }
 }

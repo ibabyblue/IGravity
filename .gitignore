@@ -2,10 +2,13 @@
 .build/
 .swiftpm/
 DerivedData/
-# Xcode 个人状态（任意层级，含 demo/ 下的工程）
+# Xcode 个人状态（任意层级，含 Example/ 下的工程）
 xcuserdata/
 *.xcuserstate
 **/xcshareddata/IDEWorkspaceChecks.plist
 
 # superpowers 规划产物（plan/spec），本地保留不入库
 docs/
+
+# 本地 coding agent 仓库规范
+/AGENTS.md
