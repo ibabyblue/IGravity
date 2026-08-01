@@ -41,19 +41,28 @@ SpriteKit + CoreMotion. Available in both SwiftUI and UIKit flavors.
 
 ### Swift Package Manager
 
-In Xcode choose **File → Add Package Dependencies**, enter the repository URL, then add the
-product(s) you need to your target. Or add to `Package.swift`:
+In Xcode, choose **File → Add Package Dependencies** and enter the repository URL.
+
+To add IGravity in `Package.swift`, declare the package dependency:
 
 ```swift
 dependencies: [
     .package(url: "https://github.com/ibabyblue/IGravity", from: "0.2.1")
-],
+]
+```
+
+Then add one or both IGravity products to your target:
+
+```swift
 targets: [
-    .target(name: "YourTarget", dependencies: [
-        // Pick one or both:
-        .product(name: "IGravity-UIKit",   package: "IGravity"),
-        .product(name: "IGravity-SwiftUI", package: "IGravity"),
-    ])
+    .target(
+        name: "YourTarget",
+        dependencies: [
+            // Pick one or both:
+            .product(name: "IGravity-UIKit", package: "IGravity"),
+            .product(name: "IGravity-SwiftUI", package: "IGravity")
+        ]
+    )
 ]
 ```
 
